@@ -1,0 +1,10 @@
+{% autoescape off %}Ny bestilling {{ booking.reference }}
+
+{{ start|date:"l j. F Y" }} kl. {{ start|date:"H:i" }}, {{ booking.duration_minutes }} minutter
+{{ service.name }} hos {{ stylist.name }}
+Betalt: {{ booking.price_nok }} kr
+
+Kunde: {{ booking.customer_name }}
+E-post: {{ booking.customer_email }}
+Mobil: {{ booking.customer_phone }}{% if booking.note %}
+Melding: {{ booking.note }}{% endif %}{% endautoescape %}

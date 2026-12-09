@@ -1,0 +1,8 @@
+<ol class="steps" aria-label="Fremdrift">
+  {% for label in steps %}
+    <li class="{% if forloop.counter < step %}done{% elif forloop.counter == step %}current{% endif %}"{% if forloop.counter == step %} aria-current="step"{% endif %}>
+      <span class="num">{% if forloop.counter < step %}&#10003;{% else %}{{ forloop.counter }}{% endif %}</span>
+      <span class="lab">{{ label }}</span>
+    </li>
+  {% endfor %}
+</ol>

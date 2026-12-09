@@ -1,0 +1,40 @@
+{% extends "booking/base.html" %}
+{% load booking_extras %}
+{% block title %}Velg frisør{% endblock %}
+{% block brand %}<a class="brand" href="{% url 'booking:salon' salon.slug %}">{{ salon.name }}</a>{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+  {% include "booking/_steps.html" %}
+  <p class="crumb"><a href="{% url 'booking:salon' salon.slug %}#tjenester">&lsaquo; Bytt behandling</a></p>
+  <h1>Hvem vil du bestille hos?</h1>
+  <p class="lead">{{ service.name }}</p>
+
+  <div class="stack">
+    {% for option in options %}
+      {% with offer=option.offer stylist=option.offer.stylist %}
+        {% if option.first %}
+          <a class="card choice" href="{% url 'booking:time' salon.slug service.pk stylist.pk %}">
+        {% else %}
+          <div class="card choice disabled">
+        {% endif %}
+          <span class="avatar av-{{ stylist.pk|farge }}" aria-hidden="true">{{ stylist.initials }}</span>
+          <span class="choice-main">
+            <strong>{{ stylist.name }}</strong>
+            <span class="muted">{{ stylist.title }}</span>
+            {% if option.first %}
+              <span class="next">Første ledige: {{ option.first|date:"l j. F"|capfirst }} kl. {{ option.first|date:"H:i" }}</span>
+            {% else %}
+              <span class="next">Ingen ledige tider akkurat nå</span>
+            {% endif %}
+          </span>
+          <span class="choice-meta">
+            <strong>{{ offer.effective_price|kr }}</strong>
+            <span>{{ offer.effective_minutes|varighet }}</span>
+          </span>
+        {% if option.first %}</a>{% else %}</div>{% endif %}
+      {% endwith %}
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

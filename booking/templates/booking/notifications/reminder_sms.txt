@@ -1,0 +1,1 @@
+{% autoescape off %}Påminnelse: du har time hos {{ salon.name }} i morgen kl. {{ start|date:"H:i" }} ({{ service.name }} hos {{ stylist.first_name }}). Referanse {{ booking.reference }}.{% endautoescape %}

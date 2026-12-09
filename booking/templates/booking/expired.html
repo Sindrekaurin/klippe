@@ -1,0 +1,14 @@
+{% extends "booking/base.html" %}
+{% block title %}Reservasjonen har utløpt{% endblock %}
+{% block brand %}<a class="brand" href="{% url 'booking:salon' booking.salon.slug %}">{{ booking.salon.name }}</a>{% endblock %}
+
+{% block content %}
+<div class="container narrow center-block">
+  <h1>Reservasjonen har utløpt</h1>
+  <p class="lead">Tiden ble holdt av i {{ booking.salon.hold_minutes }} minutter og er nå sluppet. Ingenting er trukket fra kortet ditt.</p>
+  <p>
+    <a class="btn btn-primary" href="{{ retry_url }}">Velg ny tid hos {{ booking.stylist.first_name }}</a>
+    <a class="btn btn-ghost" href="{% url 'booking:salon' booking.salon.slug %}">Se alle behandlinger</a>
+  </p>
+</div>
+{% endblock %}

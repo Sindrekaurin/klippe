@@ -1,0 +1,18 @@
+{% extends "booking/base.html" %}
+{% block title %}Dine opplysninger{% endblock %}
+{% block brand %}<a class="brand" href="{% url 'booking:salon' booking.salon.slug %}">{{ booking.salon.name }}</a>{% endblock %}
+
+{% block content %}
+<div class="container">
+  {% include "booking/_steps.html" %}
+  <h1>Hvem skal vi be komme?</h1>
+  <div class="split">
+    <form method="post" class="card form" novalidate>
+      {% csrf_token %}
+      {% for field in form %}{% include "booking/_field.html" %}{% endfor %}
+      <button class="btn btn-primary btn-wide" type="submit">Gå til betaling</button>
+    </form>
+    {% include "booking/_summary.html" %}
+  </div>
+</div>
+{% endblock %}

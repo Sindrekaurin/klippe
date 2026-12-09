@@ -1,0 +1,12 @@
+{% autoescape off %}Hei {{ booking.customer_name }},
+
+Vi minner om timen din i morgen hos {{ salon.name }}.
+
+{{ service.name }} hos {{ stylist.name }}
+{{ start|date:"l j. F" }} kl. {{ start|date:"H:i" }}
+{{ salon.address }}, {{ salon.postal_code }} {{ salon.city }}
+
+Se bestillingen: {{ booking_url }}
+
+Vi sees!
+{{ salon.name }}{% endautoescape %}

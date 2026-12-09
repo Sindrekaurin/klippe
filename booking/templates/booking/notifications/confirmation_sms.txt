@@ -1,0 +1,1 @@
+{% load booking_extras %}{% autoescape off %}Hei {{ booking.customer_name|fornavn }}! Timen din hos {{ salon.name }} er bekreftet: {{ start|date:"j. F" }} kl. {{ start|date:"H:i" }}, {{ service.name }} hos {{ stylist.first_name }}. Referanse {{ booking.reference }}.{% endautoescape %}

@@ -1,0 +1,19 @@
+{% extends "booking/base.html" %}
+{% block title %}Salonger{% endblock %}
+{% block content %}
+<section class="container page-head">
+  <h1>Bestill time hos frisøren din</h1>
+  <p class="lead">Velg salong, behandling og tid. Du får bekreftelse på e-post og SMS.</p>
+</section>
+<section class="container grid cards">
+  {% for salon in salons %}
+    <a class="card link-card" href="{% url 'booking:salon' salon.slug %}">
+      <h2>{{ salon.name }}</h2>
+      <p>{{ salon.tagline }}</p>
+      <p class="muted">{{ salon.address }}, {{ salon.city }}</p>
+    </a>
+  {% empty %}
+    <p>Ingen salonger er lagt inn ennå.</p>
+  {% endfor %}
+</section>
+{% endblock %}

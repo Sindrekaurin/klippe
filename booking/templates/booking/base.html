@@ -1,0 +1,62 @@
+{% load static %}<!doctype html>
+<html lang="nb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Bestill time{% endblock %} | Klippe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'booking/style.css' %}">
+  <link rel="icon" href="{% static 'booking/favicon.ico' %}" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'booking/favicon-32x32.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'booking/favicon-16x16.png' %}">
+  <link rel="apple-touch-icon" href="{% static 'booking/apple-touch-icon.png' %}">
+  <link rel="manifest" href="{% static 'booking/site.webmanifest' %}">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container bar">
+      {% block brand %}<a class="brand" href="{% url 'booking:home' %}">Klippe</a>{% endblock %}
+      {% block header_extra %}{% endblock %}
+    </div>
+  </header>
+
+  <main>
+    {% if messages %}
+      <div class="container">
+        {% for message in messages %}
+          <p class="alert {{ message.tags }}" role="alert">{{ message }}</p>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      {% block footer %}
+        <div class="footer-grid">
+          <div>
+            <p class="footer-title">Klippe</p>
+            <p>Timebestilling for frisørsalonger.</p>
+          </div>
+          {% if salon %}
+            {% include "booking/_footer_salon.html" with place=salon %}
+          {% elif booking %}
+            {% include "booking/_footer_salon.html" with place=booking.salon %}
+          {% endif %}
+          <div>
+            <p class="footer-title">Andre lenker</p>
+            <p><a href="{% url 'booking:home' %}">Timebestilling</a></p>
+            {# TODO: bytt # med adressen til nettbutikken #}
+            <p><a href="#">Nettbutikk</a></p>
+            <p><a href="{% if salon %}{% url 'booking:salon' salon.slug %}{% elif booking %}{% url 'booking:salon' booking.salon.slug %}{% else %}{% url 'booking:home' %}{% endif %}#tjenester">Behandlinger</a></p>
+          </div>
+        </div>
+        <p class="footer-legal">Klippe - en løsning levert av Grefur AS. &copy; {% now "Y" %}</p>
+      {% endblock %}
+    </div>
+  </footer>
+</body>
+</html>

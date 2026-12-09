@@ -1,0 +1,54 @@
+{% extends "booking/base.html" %}
+{% load booking_extras %}
+{% block title %}Velg tid{% endblock %}
+{% block brand %}<a class="brand" href="{% url 'booking:salon' salon.slug %}">{{ salon.name }}</a>{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+  {% include "booking/_steps.html" %}
+  <p class="crumb"><a href="{% url 'booking:stylist' salon.slug service.pk %}">&lsaquo; Bytt frisør</a></p>
+  <h1>Velg tidspunkt</h1>
+  <p class="lead">{{ service.name }} hos {{ stylist.name }}, {{ offer.effective_minutes|varighet }}, {{ offer.effective_price|kr }}</p>
+
+  <div class="week-nav">
+    {% if previous_url %}<a class="btn btn-ghost btn-small" href="{{ previous_url }}">&lsaquo; Forrige uke</a>{% else %}<span></span>{% endif %}
+    {% if next_url %}<a class="btn btn-ghost btn-small" href="{{ next_url }}">Neste uke &rsaquo;</a>{% endif %}
+  </div>
+
+  <div class="days" role="list">
+    {% for day in days %}
+      {% if day.count %}
+        <a class="day{% if day.selected %} selected{% endif %}" role="listitem" href="{{ day.url }}"{% if day.selected %} aria-current="date"{% endif %}>
+          <span class="dow">{{ day.date|date:"D" }}</span>
+          <span class="dom">{{ day.date|date:"j" }}</span>
+          <span class="mon">{{ day.date|date:"M" }}</span>
+          <span class="count">{{ day.count }} ledige</span>
+        </a>
+      {% else %}
+        <span class="day off" role="listitem" aria-disabled="true">
+          <span class="dow">{{ day.date|date:"D" }}</span>
+          <span class="dom">{{ day.date|date:"j" }}</span>
+          <span class="mon">{{ day.date|date:"M" }}</span>
+          <span class="count">Ingen</span>
+        </span>
+      {% endif %}
+    {% endfor %}
+  </div>
+
+  <h2 class="day-title">{{ chosen|date:"l j. F"|capfirst }}</h2>
+
+  <form method="post">
+    {% csrf_token %}
+    {% for part, slots in groups.items %}
+      <h3 class="part">{{ part }}</h3>
+      <div class="slots">
+        {% for slot in slots %}
+          <button class="slot" type="submit" name="slot" value="{{ slot|date:'Y-m-d\TH:i' }}">{{ slot|date:"H:i" }}</button>
+        {% endfor %}
+      </div>
+    {% empty %}
+      <p class="empty">Ingen ledige tider denne dagen. Velg en annen dag over.</p>
+    {% endfor %}
+  </form>
+</div>
+{% endblock %}

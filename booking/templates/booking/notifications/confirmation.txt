@@ -1,0 +1,17 @@
+{% autoescape off %}Hei {{ booking.customer_name }},
+
+Timen din hos {{ salon.name }} er bekreftet.
+
+{{ service.name }} hos {{ stylist.name }}
+{{ start|date:"l j. F Y" }} kl. {{ start|date:"H:i" }}, {{ booking.duration_minutes }} minutter
+Betalt: {{ booking.price_nok }} kr
+
+Adresse: {{ salon.address }}, {{ salon.postal_code }} {{ salon.city }}
+Referanse: {{ booking.reference }}
+
+Se bestillingen: {{ booking_url }}
+Legg i kalender: {{ calendar_url }}
+
+Vi gleder oss til å se deg.
+{{ salon.name }}{% if salon.phone %}
+Telefon {{ salon.phone }}{% endif %}{% endautoescape %}

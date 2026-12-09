@@ -1,0 +1,63 @@
+{% extends "booking/base.html" %}
+{% load booking_extras %}
+{% block title %}{{ salon.name }}{% endblock %}
+{% block brand %}<a class="brand" href="{% url 'booking:salon' salon.slug %}">{{ salon.name }}</a>{% endblock %}
+{% block header_extra %}<a class="btn btn-small" href="#tjenester">Bestill time</a>{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container hero-grid">
+    <div>
+      <h1>{{ salon.tagline|default:salon.name }}</h1>
+      <p class="lead">{{ salon.description }}</p>
+      <p><a class="btn btn-primary" href="#tjenester">Bestill time</a></p>
+    </div>
+    <div class="card info">
+      <h2>{{ salon.name }}</h2>
+      <p>{{ salon.address }}<br>{{ salon.postal_code }} {{ salon.city }}</p>
+      {% if salon.phone %}<p>Telefon {{ salon.phone }}</p>{% endif %}
+      {% if salon.opening_note %}<p class="muted">{{ salon.opening_note }}</p>{% endif %}
+    </div>
+  </div>
+</section>
+
+<section class="container" id="tjenester">
+  <h2 class="section-title">Velg behandling</h2>
+  {% for category, services in categories.items %}
+    <div class="category">
+      <h3>{{ category }}</h3>
+      <div class="service-list">
+        {% for service in services %}
+          <a class="service" href="{% url 'booking:stylist' salon.slug service.pk %}">
+            <span class="service-main">
+              <strong>{{ service.name }}</strong>
+              <span class="muted">{{ service.description }}</span>
+            </span>
+            <span class="service-meta">
+              <span>{{ service.duration_minutes|varighet }}</span>
+              <strong>{{ service.price_nok|kr }}</strong>
+            </span>
+            <span class="chev" aria-hidden="true">&rsaquo;</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endfor %}
+</section>
+
+<section class="container">
+  <h2 class="section-title">Møt frisørene</h2>
+  <div class="grid cards">
+    {% for stylist in stylists %}
+      <article class="card person">
+        <span class="avatar av-{{ stylist.pk|farge }}" aria-hidden="true">{{ stylist.initials }}</span>
+        <div>
+          <h3>{{ stylist.name }}</h3>
+          <p class="muted">{{ stylist.title }}</p>
+          <p>{{ stylist.bio }}</p>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

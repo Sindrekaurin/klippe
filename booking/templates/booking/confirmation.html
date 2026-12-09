@@ -1,0 +1,35 @@
+{% extends "booking/base.html" %}
+{% load booking_extras %}
+{% block title %}Bestilling bekreftet{% endblock %}
+{% block brand %}<a class="brand" href="{% url 'booking:salon' booking.salon.slug %}">{{ booking.salon.name }}</a>{% endblock %}
+
+{% block content %}
+<div class="container narrow">
+  <div class="success">
+    <span class="check" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+    </span>
+    <h1>Takk, {{ booking.customer_name|fornavn }}! Timen er bestilt.</h1>
+    <p class="lead">Vi har sendt bekreftelse til {{ booking.customer_email }} og {{ booking.customer_phone }}.</p>
+  </div>
+
+  <div class="card receipt">
+    <p class="ref">Referanse <strong>{{ booking.reference }}</strong></p>
+    <dl>
+      <div><dt>Behandling</dt><dd>{{ booking.service.name }}</dd></div>
+      <div><dt>Frisør</dt><dd>{{ booking.stylist.name }}</dd></div>
+      <div><dt>Tidspunkt</dt><dd>{{ booking.start|date:"l j. F Y"|capfirst }} kl. {{ booking.start|date:"H:i" }} til {{ booking.end|date:"H:i" }}</dd></div>
+      <div><dt>Sted</dt><dd>{{ booking.salon.name }}, {{ booking.salon.address }}, {{ booking.salon.postal_code }} {{ booking.salon.city }}</dd></div>
+      <div><dt>Betalt</dt><dd>{{ booking.price_nok|kr }}</dd></div>
+    </dl>
+    <div class="actions">
+      <a class="btn btn-primary" href="{% url 'booking:ics' booking.reference %}">Legg i kalender</a>
+      <a class="btn btn-ghost" href="{% url 'booking:salon' booking.salon.slug %}">Tilbake til salongen</a>
+    </div>
+  </div>
+
+  {% if booking.salon.phone %}
+    <p class="center muted">Trenger du å endre eller avbestille? Ring oss på {{ booking.salon.phone }} og oppgi referansen.</p>
+  {% endif %}
+</div>
+{% endblock %}

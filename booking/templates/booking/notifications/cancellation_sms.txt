@@ -1,0 +1,1 @@
+{% autoescape off %}Timen din hos {{ salon.name }} {{ start|date:"j. F" }} kl. {{ start|date:"H:i" }} er avbestilt. Beløpet refunderes. Referanse {{ booking.reference }}.{% endautoescape %}

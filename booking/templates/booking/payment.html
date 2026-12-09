@@ -1,0 +1,32 @@
+{% extends "booking/base.html" %}
+{% load booking_extras %}
+{% block title %}Betaling{% endblock %}
+{% block brand %}<a class="brand" href="{% url 'booking:salon' booking.salon.slug %}">{{ booking.salon.name }}</a>{% endblock %}
+
+{% block content %}
+<div class="container">
+  {% include "booking/_steps.html" %}
+  <h1>Betaling</h1>
+  <div class="split">
+    <form method="post" class="card form">
+      {% csrf_token %}
+      {% if demo %}
+        <p class="notice">Dette er en demo. Ingen penger trekkes og ingen kortopplysninger lagres.</p>
+      {% endif %}
+      <fieldset class="methods">
+        <legend>Velg betalingsmåte</legend>
+        {% for radio in form.method %}
+          <label class="method" for="{{ radio.id_for_label }}">
+            {{ radio.tag }}
+            <span>{{ radio.choice_label }}</span>
+          </label>
+        {% endfor %}
+      </fieldset>
+      <p class="muted small">Du betaler for hele behandlingen nå. Bekreftelse sendes til {{ booking.customer_email }} og {{ booking.customer_phone }}.</p>
+      <button class="btn btn-primary btn-wide" type="submit">Betal {{ booking.price_nok|kr }}</button>
+      <p class="center"><a href="{% url 'booking:details' booking.reference %}">Endre opplysninger</a></p>
+    </form>
+    {% include "booking/_summary.html" %}
+  </div>
+</div>
+{% endblock %}

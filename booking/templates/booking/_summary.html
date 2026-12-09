@@ -1,0 +1,15 @@
+{% load booking_extras %}
+<aside class="card summary">
+  <h2>Din time</h2>
+  <dl>
+    <div><dt>Behandling</dt><dd>{{ booking.service.name }}</dd></div>
+    <div><dt>Frisør</dt><dd>{{ booking.stylist.name }}</dd></div>
+    <div><dt>Tidspunkt</dt><dd>{{ booking.start|date:"l j. F"|capfirst }}<br>kl. {{ booking.start|date:"H:i" }} til {{ booking.end|date:"H:i" }}</dd></div>
+    <div><dt>Varighet</dt><dd>{{ booking.duration_minutes|varighet }}</dd></div>
+    <div><dt>Sted</dt><dd>{{ booking.salon.name }}<br>{{ booking.salon.address }}, {{ booking.salon.city }}</dd></div>
+  </dl>
+  <p class="total"><span>Å betale</span><strong>{{ booking.price_nok|kr }}</strong></p>
+  {% if booking.status == "reserved" %}
+    <p class="hold">Vi holder av tiden til kl. {{ booking.expires_at|date:"H:i" }}.</p>
+  {% endif %}
+</aside>

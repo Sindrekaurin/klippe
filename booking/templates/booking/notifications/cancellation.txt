@@ -1,0 +1,13 @@
+{% autoescape off %}Hei {{ booking.customer_name }},
+
+Timen din hos {{ salon.name }} er avbestilt.
+
+{{ service.name }} hos {{ stylist.name }}
+{{ start|date:"l j. F Y" }} kl. {{ start|date:"H:i" }}
+Referanse: {{ booking.reference }}
+
+Beløpet på {{ booking.price_nok }} kr refunderes til samme betalingsmåte.
+
+Du er velkommen til å bestille ny tid på {{ booking_url }}
+
+{{ salon.name }}{% endautoescape %}

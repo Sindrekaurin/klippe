@@ -1,0 +1,6 @@
+<div>
+  <p class="footer-title">{{ place.name }}</p>
+  <p>{{ place.address }}<br>{{ place.postal_code }} {{ place.city }}</p>
+  {% if place.phone %}<p>Telefon {{ place.phone }}</p>{% endif %}
+  {% if place.opening_note %}<p>{{ place.opening_note }}</p>{% endif %}
+</div>
