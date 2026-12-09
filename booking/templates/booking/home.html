@@ -1,19 +1,29 @@
 {% extends "booking/base.html" %}
-{% block title %}Salonger{% endblock %}
+
+{% block title %}Frisørbooking{% endblock %}
+
 {% block content %}
-<section class="container page-head">
-  <h1>Bestill time hos frisøren din</h1>
-  <p class="lead">Velg salong, behandling og tid. Du får bekreftelse på e-post og SMS.</p>
-</section>
-<section class="container grid cards">
-  {% for salon in salons %}
-    <a class="card link-card" href="{% url 'booking:salon' salon.slug %}">
-      <h2>{{ salon.name }}</h2>
-      <p>{{ salon.tagline }}</p>
-      <p class="muted">{{ salon.address }}, {{ salon.city }}</p>
-    </a>
-  {% empty %}
-    <p>Ingen salonger er lagt inn ennå.</p>
-  {% endfor %}
-</section>
+
+  {% include "booking/_landing.html" %}
+
+  <!-- Salonglisten (som bevis på at systemet brukes) -->
+  <section id="salonger" class="container" style="padding-bottom: 80px;">
+    <h2 class="section-title">Salonger som bruker oss</h2>
+    <p class="lead" style="margin-bottom: 32px;">
+      Se hvordan andre salonger har tatt i bruk systemet.
+    </p>
+
+    <div class="grid cards">
+      {% for salon in salons %}
+        <a class="card link-card" href="{% url 'booking:salon' salon.slug %}">
+          <h3 style="margin-bottom: 8px;">{{ salon.name }}</h3>
+          <p class="small">{{ salon.tagline }}</p>
+          <p class="small muted" style="margin-top: 12px;">{{ salon.address }}, {{ salon.city }}</p>
+        </a>
+      {% empty %}
+        <p>Ingen salonger er lagt inn ennå.</p>
+      {% endfor %}
+    </div>
+  </section>
+
 {% endblock %}

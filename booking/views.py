@@ -18,8 +18,8 @@ STEPS = ["Behandling", "Frisør", "Tid", "Opplysninger", "Betaling"]
 
 def home(request):
     salons = list(Salon.objects.filter(active=True))
-    if len(salons) == 1:
-        return redirect("booking:salon", slug=salons[0].slug)
+    #if len(salons) == 1:
+    #    return redirect("booking:salon", slug=salons[0].slug)
     return render(request, "booking/home.html", {"salons": salons})
 
 

@@ -1,0 +1,60 @@
+{% extends "booking/base.html" %}
+
+{% block title %}Kontakt oss{% endblock %}
+
+{% block content %}
+<section class="container page-head">
+  <h1>La oss ta en prat</h1>
+  <p class="lead">Fortell oss litt om salongen din, så viser vi deg hvordan vi kan hjelpe.</p>
+</section>
+
+<section class="container" style="padding-bottom: 80px;">
+  <div class="split">
+    <!-- Skjema -->
+    <div class="card">
+      <form method="post" class="form">
+        {% csrf_token %}
+
+        {% for field in form %}
+          <div class="field {% if field.errors %}has-error{% endif %}">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <p class="error">{{ field.errors|striptags }}</p>
+            {% endif %}
+          </div>
+        {% endfor %}
+
+        <button type="submit" class="btn btn-primary btn-wide">Send henvendelse</button>
+      </form>
+    </div>
+
+    <!-- Sidepanel -->
+    <div class="card summary">
+      <h2>Hva skjer videre?</h2>
+      <p class="" style="margin-bottom: 16px;">
+        Når du sender inn skjemaet, mottar du en bekreftelse på e-post. Vi tar kontakt innen 1–2 virkedager.
+      </p>
+      
+      <dl>
+        <div>
+          <dt>Prøveperiode</dt>
+          <dd>14 dager</dd>
+        </div>
+        <div>
+          <dt>Oppstart</dt>
+          <dd>Samme dag</dd>
+        </div>
+        <div>
+          <dt>Binding</dt>
+          <dd>Ingen</dd>
+        </div>
+      </dl>
+
+      <p class="" style="margin-top: 24px;">
+        Vi kjøper ikke e-postlister eller deler data med tredjeparter.
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

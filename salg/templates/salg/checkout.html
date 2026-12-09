@@ -1,0 +1,38 @@
+{% extends "booking/base.html" %}
+
+{% block title %}Start abonnement{% endblock %}
+
+{% block content %}
+<section class="container page-head">
+  <h1>Start prøveperioden</h1>
+  <p class="lead">14 dager gratis. Ingen binding. Du kan avbryte når som helst.</p>
+</section>
+
+<section class="container" style="padding-bottom: 80px;">
+  <div class="split" style="grid-template-columns: 1fr; max-width: 600px; margin-inline: auto;">
+    <div class="card">
+      <form method="post" class="form">
+        {% csrf_token %}
+
+        <div class="field">
+          <label for="salon_name">Salongnavn</label>
+          <input type="text" id="salon_name" name="salon_name" placeholder="F.eks. Salong Sentrum" required>
+        </div>
+
+        <div class="field">
+          <label for="email">E-post</label>
+          <input type="email" id="email" name="email" placeholder="deg@salong.no" required>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-wide" style="margin-top: 12px;">
+          Gå til betaling
+        </button>
+
+        <p class="small muted" style="margin-top: 16px; text-align: center;">
+          Du sendes til Stripe for sikker betaling. Vi lagrer ikke kortinformasjon.
+        </p>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

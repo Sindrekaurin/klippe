@@ -4,6 +4,14 @@ from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
 
+# --- START PÅKREVD FOR .env ---
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+# --- SLUTT PÅKREVD FOR .env ---
+
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
@@ -42,6 +50,7 @@ INSTALLED_APPS = [
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "booking",
+    "salg",
 ]
 
 MIDDLEWARE = [
@@ -73,13 +82,34 @@ TEMPLATES = [
     },
 ]
 
-# Postgres når DATABASE_URL er satt (Railway setter den for deg), ellers SQLite.
-if os.environ.get("DATABASE_URL"):
+# MySQL når MYSQLHOST er satt, Postgres (eller annen URL) når DATABASE_URL er satt, ellers SQLite lokalt.
+if os.environ.get("MYSQLHOST"):
+    import pymysql
+
+    # Django krever mysqlclient 2.2.1 eller nyere. PyMySQL brukes som erstatning og må oppgi en slik versjon.
+    pymysql.version_info = (2, 2, 1, "final", 0)
+    pymysql.install_as_MySQLdb()
+    DATABASES = {
+        "default": {
+            "ENGINE": "django.db.backends.mysql",
+            "HOST": os.environ["MYSQLHOST"],
+            "PORT": os.environ.get("MYSQLPORT", "3306"),
+            "USER": os.environ.get("MYSQLUSER", "root"),
+            "PASSWORD": os.environ.get("MYSQLPASSWORD", ""),
+            "NAME": os.environ.get("MYSQLDATABASE", "railway"),
+            "CONN_MAX_AGE": 600,
+            "CONN_HEALTH_CHECKS": True,
+            "OPTIONS": {"charset": "utf8mb4"},
+        }
+    }
+elif os.environ.get("DATABASE_URL"):
     import dj_database_url
 
     DATABASES = {
         "default": dj_database_url.parse(os.environ["DATABASE_URL"], conn_max_age=600, conn_health_checks=True),
     }
+#elif ON_RAILWAY:
+#    raise ImproperlyConfigured("Sett MYSQLHOST eller DATABASE_URL. SQLite slettes ved hver utrulling.")
 else:
     DATABASES = {
         "default": {
@@ -138,3 +168,19 @@ SMS_SENDER = os.environ.get("SMS_SENDER", "Klippe")
 
 # Betaling. "mock" godkjenner alt og brukes til demo. Se booking/payments.py for å koble på Vipps eller Stripe.
 PAYMENT_PROVIDER = os.environ.get("PAYMENT_PROVIDER", "mock")
+
+# Mottaker av kontaktskjema (leads)
+CONTACT_EMAIL = os.environ.get("CONTACT_EMAIL", DEFAULT_FROM_EMAIL)
+
+# Stripe
+STRIPE_PUBLIC_KEY = os.environ.get("STRIPE_PUBLIC_KEY", "")
+STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
+STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
+STRIPE_PRICE_ID = os.environ.get("STRIPE_PRICE_ID", "")
+
+# Railway API (for automatisk opprettelse av kundemiljøer)
+RAILWAY_API_TOKEN = os.environ.get("RAILWAY_API_TOKEN", "")
+RAILWAY_PROJECT_ID = os.environ.get("RAILWAY_PROJECT_ID", "")
+RAILWAY_ENVIRONMENT_ID = os.environ.get("RAILWAY_ENVIRONMENT_ID", "")
+RAILWAY_GITHUB_REPO = os.environ.get("RAILWAY_GITHUB_REPO", "")
+RAILWAY_GITHUB_BRANCH = os.environ.get("RAILWAY_GITHUB_BRANCH", "main")

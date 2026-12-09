@@ -1,0 +1,42 @@
+{% extends "booking/base.html" %}
+
+{% block title %}Takk!{% endblock %}
+
+{% block content %}
+<section class="container success">
+  <div class="check">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 6L9 17l-5-5"/>
+    </svg>
+  </div>
+
+  <h1>Velkommen til Klippe!</h1>
+  <p class="lead">
+    Abonnementet er opprettet, og vi har sendt deg en e-post med manual og neste steg.
+  </p>
+
+  <div class="actions" style="justify-content: center;">
+    <a href="{% url 'booking:home' %}" class="btn btn-primary">Til forsiden</a>
+    <a href="{% url 'salg:contact' %}" class="btn btn-ghost">Kontakt oss</a>
+  </div>
+
+  <p class="small muted" style="margin-top: 32px;">
+    Fikk du ikke e-posten? Sjekk søppelpost, eller <a href="{% url 'salg:contact' %}">ta kontakt</a>.
+  </p>
+
+  {% if debug %}
+  <div style="margin-top: 64px; padding-top: 32px; border-top: 1px dashed var(--line-strong);">
+    <p class="small muted" style="margin-bottom: 16px;">Utviklerverktøy (kun synlig i dev)</p>
+    <form method="post" action="{% url 'salg:generate_salon' %}">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-primary" style="background: var(--danger); border-color: var(--danger);">
+        Generer salongsystem (Test)
+      </button>
+    </form>
+    <p class="small muted" style="margin-top: 12px;">
+      Dette oppretter en ny database og et nytt servermiljø på Railway. Kan ta noen minutter.
+    </p>
+  </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -1,5 +1,6 @@
 import secrets
 
+from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
@@ -33,6 +34,14 @@ def make_reference():
 
 
 class Salon(models.Model):
+    owner = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="salon",
+        verbose_name="Eier",
+    )
     name = models.CharField("Navn", max_length=120)
     slug = models.SlugField("Nettadresse", unique=True)
     tagline = models.CharField("Slagord", max_length=160, blank=True)
