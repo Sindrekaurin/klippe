@@ -5,7 +5,6 @@ from django.conf import settings
 from django.shortcuts import render, redirect
 from django.http import HttpResponse
 from django.views.decorators.csrf import csrf_exempt
-from django.core.mail import EmailMessage, send_mail
 from django.contrib import messages
 from django.urls import reverse
 from django.views.decorators.http import require_POST
@@ -14,6 +13,7 @@ from django.contrib.admin.views.decorators import staff_member_required
 from .models import Subscription, StripeEvent
 from .forms import ContactForm
 from .generate_customer_environment import generate_customer_environment
+from config.notifications import notification_service
 
 logger = logging.getLogger(__name__)
 
@@ -36,30 +36,35 @@ def _setup_environment_in_background(salon_name, customer_email):
             # Oppdater abonnementet med den nye URL-en
             try:
                 sub = Subscription.objects.get(contact_email=customer_email)
-                # sub.environment_url = result['url']  # Legg til dette feltet i modellen din
-                # sub.railway_app_id = result['app_service_id']
-                # sub.railway_db_id = result['db_service_id']
+                sub.environment_url = result['url']
+                sub.railway_app_id = result['app_service_id']
+                sub.railway_db_id = result['db_service_id']
                 sub.save()
                 logger.info(f"Miljø klart for {salon_name}: {result['url']}")
             except Subscription.DoesNotExist:
                 logger.error(f"Fant ikke abonnement for {customer_email} under oppdatering.")
 
-            # Send e-post med den nye URL-en
-            email = EmailMessage(
+            # Send e-post med den nye URL-en via notifications-tjenesten
+            notification_service.send(
+                channel='email',
+                recipient=customer_email,
                 subject='Klippe er klart! Her er din innlogging',
-                body=(
+                message=(
                     f'Hei,\n\n'
                     f'Miljøet for {salon_name} er nå klart.\n\n'
                     f'Du kan logge inn her: {result["url"]}\n\n'
                     f'Vennlig hilsen\nKlippe'
                 ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                to=[customer_email],
             )
-            email.send(fail_silently=True)
         else:
             logger.error(f"Klarte ikke å opprette miljø for {salon_name}: {result.get('error')}")
-            # Her kan du sende en e-post til deg selv (admin) om at noe gikk galt
+            # Varsle admin om at noe gikk galt
+            notification_service.send(
+                channel='email',
+                recipient=settings.CONTACT_EMAIL,
+                subject=f"Feil under opprettelse av miljø for {salon_name}",
+                message=f"Klarte ikke å opprette miljø.\n\nFeil: {result.get('error')}",
+            )
     except Exception as e:
         logger.exception(f"Uventet feil under miljøopprettelse for {salon_name}: {e}")
 
@@ -73,8 +78,10 @@ def contact(request):
         if form.is_valid():
             lead = form.save()
 
-            # Send e-post til deg
-            send_mail(
+            # Send e-post til deg (admin) via notifications-tjenesten
+            notification_service.send(
+                channel='email',
+                recipient=settings.CONTACT_EMAIL,
                 subject=f"Ny henvendelse fra {lead.salon_name}",
                 message=(
                     f"Navn: {lead.name}\n"
@@ -84,13 +91,12 @@ def contact(request):
                     f"Størrelse: {lead.get_size_display() or '-'}\n\n"
                     f"Melding:\n{lead.message}"
                 ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[settings.CONTACT_EMAIL],
-                fail_silently=True,
             )
 
-            # Send kvittering til kunden
-            send_mail(
+            # Send kvittering til kunden via notifications-tjenesten
+            notification_service.send(
+                channel='email',
+                recipient=lead.email,
                 subject="Takk for din henvendelse – Klippe",
                 message=(
                     f"Hei {lead.name},\n\n"
@@ -98,9 +104,6 @@ def contact(request):
                     f"og kommer tilbake til deg innen 1–2 virkedager.\n\n"
                     f"Vennlig hilsen\nKlippe"
                 ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[lead.email],
-                fail_silently=True,
             )
 
             messages.success(request, "Takk! Vi har mottatt henvendelsen din.")
@@ -216,20 +219,19 @@ def stripe_webhook(request):
             #     defaults={'owner_email': customer_email}
             # )
 
-            # 3. Send umiddelbar e-post om at vi har mottatt bestillingen
-            email = EmailMessage(
+            # 3. Send umiddelbar e-post om at vi har mottatt bestillingen via notifications-tjenesten
+            notification_service.send(
+                channel='email',
+                recipient=customer_email,
                 subject='Velkommen til Klippe!',
-                body=(
+                message=(
                     f'Hei,\n\n'
                     f'Takk for at du valgte Klippe for {salon_name}.\n\n'
                     f'Du er nå i en prøveperiode på 30 dager. Vi setter nå opp ditt eget, isolerte system. '
                     f'Du vil motta en ny e-post med din personlige innloggingslenke om få minutter.\n\n'
                     f'Vennlig hilsen\nKlippe'
                 ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                to=[customer_email],
             )
-            email.send(fail_silently=True)
 
             # 4. Start opprettelsen av det isolerte miljøet i bakgrunnen
             # Dette gjør at Stripe får svar med en gang, mens serveren bygges i bakgrunnen.
@@ -251,6 +253,7 @@ def stripe_webhook(request):
 def success(request):
     """Landingsside etter vellykket betaling."""
     return render(request, 'salg/success.html', {'debug': settings.DEBUG})
+
 
 @require_POST
 @staff_member_required  # Kun innloggede admins kan bruke den

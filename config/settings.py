@@ -153,13 +153,10 @@ LOGGING = {
     "loggers": {"django.request": {"handlers": ["console"], "level": "ERROR", "propagate": False}},
 }
 
-# E-post. Konsollbackend lokalt, SMTP i drift (sett EMAIL_HOST med flere).
-EMAIL_BACKEND = os.environ.get("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
-EMAIL_HOST = os.environ.get("EMAIL_HOST", "")
-EMAIL_PORT = int(os.environ.get("EMAIL_PORT", "587"))
-EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER", "")
-EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD", "")
-EMAIL_USE_TLS = os.environ.get("EMAIL_USE_TLS", "1") == "1"
+# ---------------------------------------------------------
+# E-post (SparkPost via requests)
+# ---------------------------------------------------------
+SPARKPOST_API_KEY = os.environ.get("SPARKPOST_API_KEY", "")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Klippe <bestilling@example.com>")
 
 # SMS. Standard skriver til konsollen. Bytt til en egen backend når leverandør er valgt.

@@ -1,12 +1,12 @@
 """Oppretter varsler i utboksen og sender dem. Selve utsendingen skjer i send_pending."""
 from django.conf import settings
-from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
 from .models import Notification
 from .sms import get_backend
+from config.notifications import notification_service
 
 
 def _render(name, context):
@@ -84,21 +84,29 @@ def send_pending(limit=100):
     sms_backend = None
     sent = failed = 0
     pending = Notification.objects.filter(status=Notification.QUEUED, send_after__lte=timezone.now())[:limit]
+    
     for note in pending:
         try:
             if note.channel == Notification.EMAIL:
-                message = EmailMultiAlternatives(note.subject, note.body, settings.DEFAULT_FROM_EMAIL, [note.recipient])
-                if note.html_body:
-                    message.attach_alternative(note.html_body, "text/html")
-                message.send()
+                # Bruk notification_service for e-post (SparkPost via requests)
+                notification_service.send(
+                    channel='email',
+                    recipient=note.recipient,
+                    subject=note.subject,
+                    message=note.body,
+                    html_body=note.html_body if note.html_body else None,
+                )
             else:
+                # Bruk eksisterende SMS-backend
                 sms_backend = sms_backend or get_backend()
                 sms_backend.send(note.recipient, note.body)
+            
             note.status, note.sent_at = Notification.SENT, timezone.now()
             sent += 1
         except Exception as exc:  # leverandørfeil skal ikke stoppe resten av køen
             note.status, note.error = Notification.FAILED, str(exc)
             failed += 1
+        
         note.save(update_fields=["status", "sent_at", "error"])
+        
     return sent, failed
-
