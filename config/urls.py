@@ -2,8 +2,11 @@ from django.contrib import admin
 from django.contrib.admin.views.decorators import staff_member_required
 from django.http import HttpResponse
 from django.urls import URLPattern, include, path
-
+from pathlib import Path
+from django.http import FileResponse
+from django.urls import path
 from salg import urls as salg_urls
+SITEMAP = Path(__file__).parent / "sitemap.xml"
 
 admin.site.site_header = "Klippe administrasjon"
 admin.site.site_title = "Klippe"
@@ -21,10 +24,14 @@ def krev_admin(patterns):
         for p in patterns
     ]
 
+def sitemap(request):
+    return FileResponse(SITEMAP.open("rb"), content_type="application/xml")
+
 
 urlpatterns = [
     path("healthz", lambda request: HttpResponse("ok", content_type="text/plain")),
     path("admin/", admin.site.urls),
+    path("sitemap.xml", sitemap),
     path("", include("booking.urls")),
     path("", include((krev_admin(salg_urls.urlpatterns), getattr(salg_urls, "app_name", None)))),
 ]
