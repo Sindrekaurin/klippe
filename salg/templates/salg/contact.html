@@ -14,16 +14,25 @@
     <div class="card">
       <form method="post" class="form">
         {% csrf_token %}
+        {{ form.non_field_errors }}
+        {% for field in form.hidden_fields %}{{ field }}{% endfor %}
 
-        {% for field in form %}
-          <div class="field {% if field.errors %}has-error{% endif %}">
-            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
-            {{ field }}
-            {% if field.errors %}
-              <p class="error">{{ field.errors|striptags }}</p>
-            {% endif %}
-          </div>
+        {% for field in form.visible_fields %}
+          {% if field.name != "nettside2" %}
+            <div class="field {% if field.errors %}has-error{% endif %}">
+              <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}
+                <p class="error">{{ field.errors|striptags }}</p>
+              {% endif %}
+            </div>
+          {% endif %}
         {% endfor %}
+
+        <!-- Honningfelle: skal stå tomt -->
+        <div style="position:absolute; left:-9999px;" aria-hidden="true">
+          <input type="text" name="nettside2" tabindex="-1" autocomplete="off">
+        </div>
 
         <button type="submit" class="btn btn-primary btn-wide">Send henvendelse</button>
       </form>

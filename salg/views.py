@@ -9,7 +9,7 @@ from django.contrib import messages
 from django.urls import reverse
 from django.views.decorators.http import require_POST
 from django.contrib.admin.views.decorators import staff_member_required
-
+from django.core.cache import cache
 from .models import Subscription, StripeEvent
 from .forms import ContactForm
 from .generate_customer_environment import generate_customer_environment
@@ -72,13 +72,29 @@ def _setup_environment_in_background(salon_name, customer_email):
 # ---------------------------------------------------------
 # 1. Kontaktskjema (leads)
 # ---------------------------------------------------------
+def _over_grensen(nokkel, maks, sekunder=3600):
+    cache.add(nokkel, 0, sekunder)
+    return cache.incr(nokkel) > maks
+
+
 def contact(request):
     if request.method == 'POST':
         form = ContactForm(request.POST)
         if form.is_valid():
+            takk = "Takk! Vi har mottatt henvendelsen din."
+
+            if form.er_bot():
+                logger.info("Kontaktskjema: stoppet antatt bot")
+                messages.success(request, takk)  # samme svar som til mennesker
+                return redirect('salg:contact')
+
+            ip = request.META.get('HTTP_X_REAL_IP') or request.META.get('REMOTE_ADDR')
+            if _over_grensen(f"kontakt:ip:{ip}", maks=5):
+                messages.error(request, "For mange henvendelser. Prøv igjen om en time.")
+                return redirect('salg:contact')
+
             lead = form.save()
 
-            # Send e-post til deg (admin) via notifications-tjenesten
             notification_service.send(
                 channel='email',
                 recipient=settings.CONTACT_EMAIL,
@@ -93,20 +109,21 @@ def contact(request):
                 ),
             )
 
-            # Send kvittering til kunden via notifications-tjenesten
-            notification_service.send(
-                channel='email',
-                recipient=lead.email,
-                subject="Takk for din henvendelse – Klippe",
-                message=(
-                    f"Hei {lead.name},\n\n"
-                    f"Takk for at du tok kontakt! Vi har mottatt henvendelsen din "
-                    f"og kommer tilbake til deg innen 1–2 virkedager.\n\n"
-                    f"Vennlig hilsen\nKlippe"
-                ),
-            )
+            # Maks 2 kvitteringer i døgnet til samme adresse
+            if not _over_grensen(f"kontakt:mail:{lead.email.lower()}", maks=2, sekunder=86400):
+                notification_service.send(
+                    channel='email',
+                    recipient=lead.email,
+                    subject="Takk for din henvendelse – Klippe",
+                    message=(
+                        f"Hei {lead.name},\n\n"
+                        f"Takk for at du tok kontakt! Vi har mottatt henvendelsen din "
+                        f"og kommer tilbake til deg innen 1–2 virkedager.\n\n"
+                        f"Vennlig hilsen\nKlippe"
+                    ),
+                )
 
-            messages.success(request, "Takk! Vi har mottatt henvendelsen din.")
+            messages.success(request, takk)
             return redirect('salg:contact')
     else:
         form = ContactForm()

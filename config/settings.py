@@ -157,7 +157,9 @@ LOGGING = {
 # E-post (SparkPost via requests)
 # ---------------------------------------------------------
 SPARKPOST_API_KEY = os.environ.get("SPARKPOST_API_KEY", "")
-DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Klippe <bestilling@example.com>")
+DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "")
+if (DEFAULT_FROM_EMAIL == ""):
+    raise Warning("E-post feltet er tomt og vil derfor ikke fungere med epost")
 
 # SMS. Standard skriver til konsollen. Bytt til en egen backend når leverandør er valgt.
 SMS_BACKEND = os.environ.get("SMS_BACKEND", "booking.sms.ConsoleSMSBackend")
