@@ -29,8 +29,6 @@
           <rect x="10" y="10" width="340" height="200" rx="16" fill="#ffffff" opacity="0.8"/>
           <rect x="10" y="10" width="340" height="200" rx="16" stroke="var(--line)" fill="none" stroke-width="2"/>
           
-          
-          
           <text x="34" y="56" fill="var(--ink)" font-size="14" font-weight="700">Klipp + styling · 45 min</text>
           <text x="34" y="76" fill="var(--body)" font-size="12">Hos Salong Sentrum</text>
           
@@ -76,15 +74,15 @@
   </div>
 </section>
 
-<!-- SIKKERHET OG ISOLASJON -->
+<!-- SIKKERHET OG ISOLASJON (uten kort-bakgrunn) -->
 <section class="container" style="padding-bottom: 48px;">
-  <div class="card" style="padding: 48px 32px;">
+  <div style="padding: 0 16px;"> <!-- Litt luft på sidene uten å bruke .card -->
     <h2 style="margin-bottom: 16px;">Trygghet i hvert eneste ledd</h2>
     <p class="lead" style="margin-bottom: 32px; max-width: 60ch;">
       Vi vet at kundedata er blant det viktigste du har. Derfor er systemet bygget med sikkerhet og isolasjon som første prioritet.
     </p>
     
-    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px;">
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px;">
       <div>
         <h3 style="font-size: 18px; margin-bottom: 8px;">Isolerte tjenester</h3>
         <p class="small">Hver salong kjører i sitt eget isolerte miljø. Skulle en tjeneste bli utsatt for et dataangrep, påvirker det <strong>ingen andre kunder</strong>.</p>
@@ -101,22 +99,22 @@
   </div>
 </section>
 
-<!-- TALL OG FAKTA -->
+<!-- TALL OG FAKTA (uten kort-bakgrunn) -->
 <section class="container" style="padding-top: 24px; padding-bottom: 48px;">
-  <div class="grid cards">
-    <div class="card">
+  <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; text-align: center;">
+    <div>
       <p class="small muted" style="margin-bottom: 8px;">Ledige timer</p>
       <p style="font-size: 48px; font-weight: 800; line-height: 1; margin-bottom: 8px; color: var(--brand-800);">24/7</p>
       <p class="small">Kundene bestiller når det passer dem.</p>
     </div>
     
-    <div class="card">
+    <div>
       <p class="small muted" style="margin-bottom: 8px;">Bekreftelse</p>
       <p style="font-size: 48px; font-weight: 800; line-height: 1; margin-bottom: 8px; color: var(--brand-800);">2 kanaler</p>
       <p class="small">E-post og SMS, med én gang.</p>
     </div>
     
-    <div class="card">
+    <div>
       <p class="small muted" style="margin-bottom: 8px;">Drift</p>
       <p style="font-size: 48px; font-weight: 800; line-height: 1; margin-bottom: 8px; color: var(--brand-800);">Selvbetjent</p>
       <p class="small">Kunden flytter eller avbestiller selv.</p>
@@ -132,8 +130,8 @@
       Kom i gang på under ett minutt. Vi setter opp salongen din, og du kan ta imot bookinger samme dag.
     </p>
     <div style="display: flex; gap: 16px; flex-wrap: wrap; justify-content: center;">
-  <a href="{% url 'salg:contact' %}" class="btn btn-primary">Opprett salong</a>
-  <a href="#slik-fungerer-det" class="btn btn-ghost">Les mer</a>
-</div>
+      <a href="{% url 'salg:contact' %}" class="btn btn-primary">Opprett salong</a>
+      <a href="#slik-fungerer-det" class="btn btn-ghost">Les mer</a>
+    </div>
   </div>
 </section>
